@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!129 &1
+PlayerSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 28
+  productGUID: c3928cd7a26c51239d2584c25ba62ff4
+  companyName: TrainingTrack
+  productName: TrainingTrack8
+  bundleVersion: 1.0
+  defaultScreenWidth: 1280
+  defaultScreenHeight: 720
+  runInBackground: 1
+  resizableWindow: 1
+  fullscreenMode: 3
+  activeInputHandler: 1
+  scriptingRuntimeVersion: 1
+  applicationIdentifier:
+    Standalone: com.trainingtrack.lab8
+  colorSpace: 0
