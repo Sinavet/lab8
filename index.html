@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Учебная трасса | ЛР 8</title>
+  <style>
+    body { margin: 0; background: #080f1c; color: #e9f4ff; font: 16px system-ui, sans-serif; }
+    main { min-height: 100dvh; display: grid; align-content: center; justify-items: center; gap: 12px; }
+    section { position: relative; width: min(100vw, 160dvh); aspect-ratio: 16/9; background: #101c2c; }
+    canvas { display: block; width: 100%; height: 100%; outline: 0; }
+    #loading { position: absolute; inset: 0; display: grid; place-content: center; gap: 12px; text-align: center; }
+    #loading[hidden] { display: none; }
+    progress { width: min(240px, 70vw); margin: auto; accent-color: #70dcba; }
+    footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 24px; padding: 0 8px; font-size: 14px; color: #c3d6e8; }
+    button { font: inherit; background: #233d56; color: white; border: 0; padding: 9px 16px; border-radius: 6px; cursor: pointer; }
+    button:hover { background: #31597c; }
+    button:disabled { opacity: .5; }
+  </style>
+</head>
+<body>
+  <main>
+    <section>
+      <canvas id="game" width="1280" height="720" tabindex="0" aria-label="Учебная трасса"></canvas>
+      <div id="loading" role="status"><span>Загрузка игры</span><progress max="1" value="0"></progress></div>
+    </section>
+    <footer>
+      <span>WASD или стрелки для движения</span>
+      <span>Esc для паузы</span>
+      <button disabled>На весь экран</button>
+    </footer>
+  </main>
+  <script>
+    const canvas = document.querySelector("canvas");
+    const loading = document.querySelector("#loading");
+    const progress = document.querySelector("progress");
+    const fullscreen = document.querySelector("button");
+    function showError() {
+      loading.textContent = "Не удалось запустить игру. Проверьте поддержку WebGL 2 и обновите страницу.";
+    }
+    const loader = document.createElement("script");
+    loader.src = "Build/4a7d2bbd784d.loader.js";
+    loader.onerror = showError;
+    loader.onload = () => {
+      createUnityInstance(canvas, {
+        dataUrl: "Build/f70aa5a2a29c.data.unityweb",
+        frameworkUrl: "Build/9e65db9b0a3d.framework.js.unityweb",
+        codeUrl: "Build/f788c915f156.wasm.unityweb",
+        companyName: "TrainingTrack",
+        productName: "TrainingTrack8",
+        productVersion: "1.1.0"
+      }, value => { progress.value = value; }).then(game => {
+        loading.hidden = true;
+        canvas.focus();
+        fullscreen.disabled = false;
+        fullscreen.onclick = () => { canvas.focus(); game.SetFullscreen(1); };
+      }).catch(showError);
+    };
+    document.body.appendChild(loader);
+  </script>
+</body>
+</html>
