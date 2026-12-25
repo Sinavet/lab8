@@ -9,6 +9,8 @@ public sealed class PilotMotor : MonoBehaviour
     [SerializeField] private TrackSettings settings;
     private Rigidbody body;
     private Vector2 move;
+    private int tapSteps;
+    private const float MinimumPressSeconds = 0.2f;
 
     public event Action BarrierHit;
 
@@ -22,15 +24,40 @@ public sealed class PilotMotor : MonoBehaviour
     }
 
     private void Awake() => body = GetComponent<Rigidbody>();
-    private void Update() => move = level != null && level.CanMove ? ReadMoveInput() : Vector2.zero;
+    private void Update()
+    {
+        if (level == null || !level.CanMove)
+        {
+            move = Vector2.zero;
+            tapSteps = 0;
+            return;
+        }
+
+        Vector2 held = ReadMoveInput();
+        Vector2 pressed = ReadMoveInput(true);
+        if (pressed != Vector2.zero)
+        {
+            move = held == Vector2.zero ? pressed : held;
+            tapSteps = Mathf.RoundToInt(MinimumPressSeconds / Time.fixedDeltaTime);
+        }
+        else if (held != Vector2.zero || tapSteps == 0)
+        {
+            move = held;
+        }
+    }
 
     private void FixedUpdate()
     {
         if (level != null && level.CanMove)
+        {
             ApplyMovement(move);
+            if (tapSteps > 0) tapSteps--;
+        }
     }
 
-    public static Vector2 ReadMoveInput()
+    public static Vector2 ReadMoveInput() => ReadMoveInput(false);
+
+    private static Vector2 ReadMoveInput(bool pressedThisFrame)
     {
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null)
@@ -38,10 +65,12 @@ public sealed class PilotMotor : MonoBehaviour
 
         float x = 0f;
         float z = 0f;
-        if (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed) x--;
-        if (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed) x++;
-        if (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed) z--;
-        if (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed) z++;
+        bool Active(UnityEngine.InputSystem.Controls.KeyControl key) =>
+            pressedThisFrame ? key.wasPressedThisFrame : key.isPressed;
+        if (Active(keyboard.aKey) || Active(keyboard.leftArrowKey)) x--;
+        if (Active(keyboard.dKey) || Active(keyboard.rightArrowKey)) x++;
+        if (Active(keyboard.sKey) || Active(keyboard.downArrowKey)) z--;
+        if (Active(keyboard.wKey) || Active(keyboard.upArrowKey)) z++;
         return Vector2.ClampMagnitude(new Vector2(x, z), 1f);
     }
 
@@ -63,6 +92,7 @@ public sealed class PilotMotor : MonoBehaviour
     public void StopMotion()
     {
         move = Vector2.zero;
+        tapSteps = 0;
         body.linearVelocity = Vector3.zero;
         body.angularVelocity = Vector3.zero;
     }

@@ -24,11 +24,21 @@ public sealed class SlotStore
         return Path.Combine(DirectoryPath, $"slot-{index + 1}.json");
     }
 
-    public bool Exists(int index) => File.Exists(PathFor(index));
+    public bool Exists(int index)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        return PlayerPrefs.HasKey(PathFor(index));
+#else
+        return File.Exists(PathFor(index));
+#endif
+    }
 
     public SaveData Load(int index)
     {
         string path = PathFor(index);
+#if UNITY_WEBGL && !UNITY_EDITOR
+        return PlayerPrefs.HasKey(path) ? SaveCodec.Decode(PlayerPrefs.GetString(path), InitialVolume) : null;
+#else
         try
         {
             return SaveCodec.Decode(File.ReadAllText(path, Utf8), InitialVolume);
@@ -41,6 +51,7 @@ public sealed class SlotStore
         {
             return null;
         }
+#endif
     }
 
     public SaveData Save(int index, SaveData data)
@@ -49,6 +60,10 @@ public sealed class SlotStore
         SaveData snapshot = SaveRules.Copy(data);
         snapshot.savedUtc = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture);
         string text = SaveCodec.Encode(snapshot);
+#if UNITY_WEBGL && !UNITY_EDITOR
+        PlayerPrefs.SetString(path, text);
+        PlayerPrefs.Save();
+#else
         Directory.CreateDirectory(DirectoryPath);
         string temp = path + "." + Guid.NewGuid().ToString("N") + ".tmp";
         try
@@ -77,8 +92,17 @@ public sealed class SlotStore
             }
         }
 
+#endif
         return snapshot;
     }
 
-    public void Delete(int index) => File.Delete(PathFor(index));
+    public void Delete(int index)
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        PlayerPrefs.DeleteKey(PathFor(index));
+        PlayerPrefs.Save();
+#else
+        File.Delete(PathFor(index));
+#endif
+    }
 }

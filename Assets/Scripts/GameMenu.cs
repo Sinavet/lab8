@@ -55,7 +55,9 @@ public sealed class GameMenu : MonoBehaviour
         start2 = CanvasFactory.Button(tracks, "Трасса 2", () => router.Load("Track02"));
         RectTransform shortcuts = CanvasFactory.Row(main);
         settings = CanvasFactory.Button(shortcuts, "Настройки", OpenOptions);
+#if !UNITY_WEBGL || UNITY_EDITOR
         CanvasFactory.Button(shortcuts, "Выход", Exit);
+#endif
         status = CanvasFactory.Label(main, "", 52);
 
         options = new SettingsPanel(canvas, session, () => { options.Show(false); main.gameObject.SetActive(true); });
